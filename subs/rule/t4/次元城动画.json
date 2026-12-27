@@ -1,0 +1,53 @@
+{
+  "id": "ciyuancheng-donghua",
+  "factoryId": "rule",
+  "version": 1,
+  "arguments": {
+    "name": "次元城动画",
+    "description": "需在次元城网页登录才能播放。公开检索默认线路的前 100 集。",
+    "iconUrl": "https://www.cycani.org/favicon.ico",
+    "tier": 4,
+    "rule": {
+      "baseUrl": "https://www.cycani.org",
+      "maxSubjects": 3,
+      "search": [
+        {
+          "op": "fetch",
+          "url": "/api/videos/search?q={keyword}&page=1&page_size=20",
+          "headers": {"X-App-Name": "cyc_web", "X-App-Version": "cycweb", "X-Time-Zone": "Asia/Shanghai"}
+        },
+        {
+          "op": "jsonSubjects",
+          "listPath": "data.list",
+          "idPath": "video_id",
+          "namePath": "title",
+          "aliasPath": "english_title",
+          "urlTemplate": "/anime/{id}"
+        }
+      ],
+      "detail": [
+        {"op": "regex", "pattern": "/anime/([0-9]+)"},
+        {"op": "set", "name": "videoId"},
+        {
+          "op": "fetch",
+          "url": "/api/videos/{videoId}",
+          "headers": {"X-App-Name": "cyc_web", "X-App-Version": "cycweb", "X-Time-Zone": "Asia/Shanghai"}
+        },
+        {"op": "json", "path": "data.play_from[0].code"},
+        {"op": "set", "name": "line"},
+        {
+          "op": "fetch",
+          "url": "/api/videos/{videoId}/sections?player_code={line:url}&page=1&page_size=100",
+          "headers": {"X-App-Name": "cyc_web", "X-App-Version": "cycweb", "X-Time-Zone": "Asia/Shanghai"}
+        },
+        {
+          "op": "jsonEpisodes",
+          "listPath": "data.list",
+          "namePath": "title",
+          "urlTemplate": "{subjectUrl}/play/{episodeIndex}?from={line:url}"
+        }
+      ],
+      "play": [{"op": "sniff"}]
+    }
+  }
+}

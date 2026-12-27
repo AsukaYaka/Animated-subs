@@ -1,15 +1,12 @@
-# ani-subs
+# Animated-subs
 
-可用于 [Animeko](https://github.com/open-ani/animeko) 的数据源订阅。
+在 Animated 的「数据源 → 订阅」中使用以下地址。订阅由 GitHub Actions 验证后发布到 `dist` 分支。
 
-## 用法
+- [Animated 默认补充源](https://raw.githubusercontent.com/AsukaYaka/Animated-subs/dist/v1/animated.json) 使用 schema 2，排除与另一份内置订阅重叠的六个源。
+- [次元城动画](https://raw.githubusercontent.com/AsukaYaka/Animated-subs/dist/v1/cycani.json) 为独立可选订阅，需 Animated 1.0.4-beta.2 或更新版本。使用与 AniBaka 导入规则相同的原生规则引擎。公开搜索、读取第一条线路的前 100 集，按集序打开官网播放页。播放需要站点登录，未登录或 WebView 不支持时无法取流。规则不包含任何账号信息。
+- [全部网页和 API 源](https://raw.githubusercontent.com/AsukaYaka/Animated-subs/dist/v1/css1.json) 与 [BT 源](https://raw.githubusercontent.com/AsukaYaka/Animated-subs/dist/v1/bt1.json) 沿用上游格式。完整网页列表和默认补充源有重复，请按需选择。
 
-设置中添加订阅：
-
-- `https://sub.creamycake.org/v1/css1.json`
-- `https://sub.creamycake.org/v1/bt1.json`
-
-支持 Ani 4.0.0 及以上版本。
+次元城规则在 `subs/rule/t4/`，默认列表的去重配置在 `scripts/animated-feeds.js`。修改后推送到 main 即可更新。上游项目为 [ani-subs](https://github.com/creamycake-anime/ani-subs)。
 
 ## 维护数据源
 

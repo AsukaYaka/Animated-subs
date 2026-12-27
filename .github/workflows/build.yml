@@ -1,12 +1,17 @@
 name: Build
 
 on:
+  workflow_dispatch:
   push:
+    branches: [main]
     paths-ignore:
       - '**/*.md'
   pull_request:
     paths-ignore:
       - '**/*.md'
+
+permissions:
+  contents: read
 
 jobs:
   check-eval:
@@ -48,6 +53,7 @@ jobs:
         run: |
           rm -rf v1
           node scripts/build-subs.js --out-dir v1
+          node scripts/animated-feeds.js
 
       - name: Validate source JSON
         run: |
@@ -69,18 +75,38 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: generated-subscriptions
-          path: |
-            v1/css1.json
-            v1/bt1.json
+          path: v1/*.json
 
-      # Only upload on push to main in the upstream repository
-      - name: Upload to R2
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.fork }}
-        uses: ryand56/r2-upload-action@v1.3.2
+  publish:
+    needs: build
+    if: github.repository == 'AsukaYaka/Animated-subs' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish-subscriptions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          r2-secret-access-key: ${{ secrets.R2_ACCESS_SECRET_KEY }}
-          r2-account-id: ${{ secrets.R2_ACCOUNT_ID }}
-          r2-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
-          r2-bucket: sub
-          source-dir: ./v1
-          destination-dir: ./
+          name: generated-subscriptions
+          path: v1
+      - name: Publish generated feeds to dist
+        run: |
+          set -euo pipefail
+          for feed in animated cycani css1 bt1; do
+            jq -e '.schemaVersion == 2 and (.mediaSources | length > 0)' "v1/$feed.json" >/dev/null
+          done
+          git fetch origin main
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then exit 0; fi
+          if git ls-remote --exit-code origin refs/heads/dist >/dev/null; then
+            git fetch origin dist
+            git switch -C dist FETCH_HEAD
+          else
+            git switch --orphan dist
+          fi
+          git add -f v1/*.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish subscriptions from $GITHUB_SHA"
+          git push origin HEAD:dist
