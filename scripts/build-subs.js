@@ -26,7 +26,7 @@ const outputDir = path.resolve(rootDir, readArgValue("--out-dir", "v1"));
 const targets = [
   {
     name: "css1",
-    inputDirs: [path.join(rootDir, "subs", "web"), path.join(rootDir, "subs", "api")],
+    inputDirs: [path.join(rootDir, "subs", "web"), path.join(rootDir, "subs", "api"), path.join(rootDir, "subs", "rule")],
     outputFile: path.join(outputDir, "css1.json"),
     recursive: true,
     sortByTier: true,
@@ -63,7 +63,6 @@ const targets = [
       "虾皮动漫.json",
       "漫次元.json",
       "蜜桃动漫.json",
-      "次元城动画.json",
       "虾皮动漫2.json",
       "漫次元2.json",
       "蜜桃动漫2.json",

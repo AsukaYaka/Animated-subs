@@ -2,7 +2,7 @@
 
 [← 返回首页](../README.md)
 
-次元城规则在 `subs/rule/t4/`，默认列表的去重配置在 `scripts/animated-feeds.js`。修改后推送到 main 即可更新。上游项目为 [ani-subs](https://github.com/creamycake-anime/ani-subs)。
+规则源放在 `subs/rule/t0/` 到 `subs/rule/t4/`，目录需与 `arguments.tier` 一致，会和 Web、API 源一起生成到 `css1.json`。默认列表的去重配置在 `scripts/animated-feeds.js`。修改非文档文件后推送到 main 即可更新。上游项目为 [ani-subs](https://github.com/creamycake-anime/ani-subs)。
 
 每个 JSON 文件对应一个数据源。修改数据源时，直接编辑对应的单个 JSON 文件。
 

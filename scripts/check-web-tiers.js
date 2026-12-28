@@ -4,10 +4,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const rootDir = path.resolve(__dirname, "..");
-const webDir = path.join(rootDir, "subs", "web");
+const tierDirs = ["subs/web", "subs/rule"].map((dir) => path.join(rootDir, dir));
 
 function listJsonFiles(dir) {
   const files = [];
+
+  if (!fs.existsSync(dir)) return files;
 
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
@@ -32,16 +34,17 @@ function readJson(file) {
 const errors = [];
 let checked = 0;
 
-for (const file of listJsonFiles(webDir)) {
+const allFiles = tierDirs.flatMap((dir) => listJsonFiles(dir).map((file) => ({ rootDir: dir, file })));
+for (const { rootDir: groupDir, file } of allFiles) {
   checked += 1;
 
-  const relativePath = path.relative(webDir, file);
+  const relativePath = path.relative(groupDir, file);
   const tierDir = relativePath.split(path.sep)[0];
   const match = /^t([0-4])$/.exec(tierDir);
   const relativeFile = path.relative(rootDir, file);
 
   if (!match) {
-    errors.push(`${relativeFile}: expected file to be under subs/web/t0 through subs/web/t4`);
+    errors.push(`${relativeFile}: expected file to be under subs/web or subs/rule t0 through t4`);
     continue;
   }
 
@@ -65,5 +68,5 @@ if (errors.length > 0) {
   }
   process.exitCode = 1;
 } else {
-  console.log(`checked ${checked} web source tier(s)`);
+  console.log(`checked ${checked} web and rule source tier(s)`);
 }

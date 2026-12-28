@@ -13,11 +13,13 @@ function publish(name, mediaSources) {
 const existing = new Set([
   "xifan-dongman", "girigiri-ai-dongman", "yinghua-dongman",
   "haixing-dongman", "hanime1-1080p", "hanime1-720p",
+  // Shipped as its own bundled subscription so it never duplicates inside animated.json.
+  "ciyuancheng-donghua",
 ]);
 const sources = read("v1/css1.json").mediaSources;
 publish("animated", sources.filter(s => !existing.has(s.id)));
 
-const cycani = read("subs/rule/t4/次元城动画.json");
+const cycani = read("subs/rule/t4/cycani.json");
 assert.equal(cycani.factoryId, "rule");
 assert.equal(cycani.arguments.tier, 4);
 assert.equal(cycani.arguments.rule.baseUrl, "https://www.cycani.org");
