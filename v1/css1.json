@@ -1252,6 +1252,87 @@
       }
     },
     {
+      "id": "ciyuancheng-donghua",
+      "factoryId": "rule",
+      "version": 1,
+      "arguments": {
+        "name": "补充规则源 1",
+        "description": "需在数据源官网网页登录后才能播放。支持默认线路前 100 集。",
+        "iconUrl": "",
+        "tier": 4,
+        "rule": {
+          "baseUrl": "https://www.cycani.org",
+          "maxSubjects": 3,
+          "search": [
+            {
+              "op": "fetch",
+              "url": "/api/videos/search?q={keyword}&page=1&page_size=20",
+              "headers": {
+                "X-App-Name": "cyc_web",
+                "X-App-Version": "cycweb",
+                "X-Time-Zone": "Asia/Shanghai"
+              }
+            },
+            {
+              "op": "jsonSubjects",
+              "listPath": "data.list",
+              "idPath": "video_id",
+              "namePath": "title",
+              "aliasPath": "english_title",
+              "urlTemplate": "/anime/{id}"
+            }
+          ],
+          "detail": [
+            {
+              "op": "regex",
+              "pattern": "/anime/([0-9]+)"
+            },
+            {
+              "op": "set",
+              "name": "videoId"
+            },
+            {
+              "op": "fetch",
+              "url": "/api/videos/{videoId}",
+              "headers": {
+                "X-App-Name": "cyc_web",
+                "X-App-Version": "cycweb",
+                "X-Time-Zone": "Asia/Shanghai"
+              }
+            },
+            {
+              "op": "json",
+              "path": "data.play_from[0].code"
+            },
+            {
+              "op": "set",
+              "name": "line"
+            },
+            {
+              "op": "fetch",
+              "url": "/api/videos/{videoId}/sections?player_code={line:url}&page=1&page_size=100",
+              "headers": {
+                "X-App-Name": "cyc_web",
+                "X-App-Version": "cycweb",
+                "X-Time-Zone": "Asia/Shanghai"
+              }
+            },
+            {
+              "op": "jsonEpisodes",
+              "listPath": "data.list",
+              "namePath": "title",
+              "urlTemplate": "{subjectUrl}/play/{episodeIndex}?from={line:url}"
+            }
+          ],
+          "play": [
+            {
+              "op": "sniff"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "hanime1-1080p",
       "factoryId": "web-selector",
       "version": 2,
@@ -2366,6 +2447,87 @@
             "无尽③": 6,
             "极速在线": 6,
             "番茄2线": 6
+          }
+        }
+      },
+      {
+        "id": "ciyuancheng-donghua",
+        "factoryId": "rule",
+        "version": 1,
+        "arguments": {
+          "name": "补充规则源 1",
+          "description": "需在数据源官网网页登录后才能播放。支持默认线路前 100 集。",
+          "iconUrl": "",
+          "tier": 4,
+          "rule": {
+            "baseUrl": "https://www.cycani.org",
+            "maxSubjects": 3,
+            "search": [
+              {
+                "op": "fetch",
+                "url": "/api/videos/search?q={keyword}&page=1&page_size=20",
+                "headers": {
+                  "X-App-Name": "cyc_web",
+                  "X-App-Version": "cycweb",
+                  "X-Time-Zone": "Asia/Shanghai"
+                }
+              },
+              {
+                "op": "jsonSubjects",
+                "listPath": "data.list",
+                "idPath": "video_id",
+                "namePath": "title",
+                "aliasPath": "english_title",
+                "urlTemplate": "/anime/{id}"
+              }
+            ],
+            "detail": [
+              {
+                "op": "regex",
+                "pattern": "/anime/([0-9]+)"
+              },
+              {
+                "op": "set",
+                "name": "videoId"
+              },
+              {
+                "op": "fetch",
+                "url": "/api/videos/{videoId}",
+                "headers": {
+                  "X-App-Name": "cyc_web",
+                  "X-App-Version": "cycweb",
+                  "X-Time-Zone": "Asia/Shanghai"
+                }
+              },
+              {
+                "op": "json",
+                "path": "data.play_from[0].code"
+              },
+              {
+                "op": "set",
+                "name": "line"
+              },
+              {
+                "op": "fetch",
+                "url": "/api/videos/{videoId}/sections?player_code={line:url}&page=1&page_size=100",
+                "headers": {
+                  "X-App-Name": "cyc_web",
+                  "X-App-Version": "cycweb",
+                  "X-Time-Zone": "Asia/Shanghai"
+                }
+              },
+              {
+                "op": "jsonEpisodes",
+                "listPath": "data.list",
+                "namePath": "title",
+                "urlTemplate": "{subjectUrl}/play/{episodeIndex}?from={line:url}"
+              }
+            ],
+            "play": [
+              {
+                "op": "sniff"
+              }
+            ]
           }
         }
       },

@@ -6,9 +6,9 @@
       "factoryId": "rule",
       "version": 1,
       "arguments": {
-        "name": "次元城动画",
-        "description": "需在次元城网页登录才能播放。公开检索默认线路的前 100 集。",
-        "iconUrl": "https://www.cycani.org/favicon.ico",
+        "name": "补充规则源 1",
+        "description": "需在数据源官网网页登录后才能播放。支持默认线路前 100 集。",
+        "iconUrl": "",
         "tier": 4,
         "rule": {
           "baseUrl": "https://www.cycani.org",
