@@ -1,5 +1,6 @@
 {
   "schemaVersion": 2,
+  "name": "可选规则源订阅",
   "mediaSources": [
     {
       "id": "ciyuancheng-donghua",
