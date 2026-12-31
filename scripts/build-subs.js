@@ -103,16 +103,19 @@ function assertMediaSource(source, file) {
       throw new Error(`${file}: missing required field "${key}"`);
     }
   }
+  if (typeof source.factoryId !== "string" || !source.factoryId.trim() || !Number.isSafeInteger(source.version) || source.version < 1) {
+    throw new Error(file + ': expected a non-empty factoryId and positive integer version');
+  }
   if (!source.arguments || typeof source.arguments !== "object" || Array.isArray(source.arguments)) {
     throw new Error(`${file}: expected "arguments" to be an object`);
   }
-  if (typeof source.arguments.name !== "string" || source.arguments.name.length === 0) {
+  if (typeof source.arguments.name !== "string" || !source.arguments.name.trim()) {
     throw new Error(`${file}: expected "arguments.name" to be a non-empty string`);
   }
   if (typeof source.id !== "string" || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(source.id)) {
     throw new Error(`${file}: expected "id" to be lowercase letters and digits separated by "-"`);
   }
-  if ("clientVersions" in source && !(source.clientVersions in CLIENT_VERSIONS)) {
+  if ("clientVersions" in source && (typeof source.clientVersions !== "string" || !Object.hasOwn(CLIENT_VERSIONS, source.clientVersions))) {
     throw new Error(`${file}: expected "clientVersions" to be one of ${Object.keys(CLIENT_VERSIONS).join(", ")}`);
   }
 }
@@ -150,11 +153,11 @@ function buildList(entries, list) {
 function sourceTier(source, file) {
   const tier = source.arguments.tier;
 
-  if (Number.isInteger(tier) && tier >= 0) {
+  if (Number.isInteger(tier) && tier >= 0 && tier <= 4) {
     return tier;
   }
 
-  throw new Error(`${file}: expected "arguments.tier" to be a non-negative integer`);
+  throw new Error(`${file}: expected "arguments.tier" to be an integer from 0 to 4`);
 }
 
 function assertTierDirectory(entry, target) {

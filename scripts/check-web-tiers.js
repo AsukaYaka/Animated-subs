@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const rootDir = path.resolve(__dirname, "..");
-const tierDirs = ["subs/web", "subs/rule"].map((dir) => path.join(rootDir, dir));
+const tierDirs = ["subs/web", "subs/api", "subs/rule"].map((dir) => path.join(rootDir, dir));
 
 function listJsonFiles(dir) {
   const files = [];
@@ -44,7 +44,7 @@ for (const { rootDir: groupDir, file } of allFiles) {
   const relativeFile = path.relative(rootDir, file);
 
   if (!match) {
-    errors.push(`${relativeFile}: expected file to be under subs/web or subs/rule t0 through t4`);
+    errors.push(`${relativeFile}: expected file to be under subs/web, subs/api or subs/rule t0 through t4`);
     continue;
   }
 
@@ -68,5 +68,5 @@ if (errors.length > 0) {
   }
   process.exitCode = 1;
 } else {
-  console.log(`checked ${checked} web and rule source tier(s)`);
+  console.log(`checked ${checked} web, API and rule source tier(s)`);
 }

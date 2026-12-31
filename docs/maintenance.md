@@ -30,17 +30,10 @@ BT 数据源放在 `subs/bt/`，例如 `subs/bt/AnimeGarden.json`。
 
 依赖 Animeko 6.3.0 新特性的数据源（例如用了 `linkTemplate`）需要设置 `"clientVersions": ">=6.3.0"`，否则旧客户端会拿到一个用不了的源。需要给旧客户端保留旧配置时，另存一个文件并设置 `"clientVersions": "<6.3.0"`，`id` 和 `arguments.name` 与新配置相同。
 
-## 生成整合的数据源订阅文件
+## 检查发布结果
 
-编辑完成后，运行：
+GitHub Actions 校验 Web、API 和规则源的分级，再生成并验证四份订阅。客户端按顶层的 `mediaSources` 读取当前列表，旧版列表放在 `exportedMediaSourceDataList.mediaSources`。依赖规则引擎的源仅进入当前列表。
 
-```shell
-node scripts/build-subs.js
-```
+`animated.json` 与 `cycani.json` 从 `css1.json` 的当前列表分出。两份订阅的显示名称由 `scripts/animated-feeds.js` 设置。修改源时保留已发布的 ID 和订阅地址，避免丢失用户的开关与排序。`scripts/animated-feeds.test.js` 检查订阅之间的去重、分级、版本过滤和规则配置。
 
-脚本会生成 `v1/css1.json` 和 `v1/bt1.json` 供本地检查。`v1/` 是生成目录，不提交到仓库。
-如果已经生成过 `v1/`，也可以检查当前源文件是否和生成结果一致：
-
-```shell
-node scripts/build-subs.js --check
-```
+推送到主分支后，在 Actions 的 Build 任务中下载 `generated-subscriptions` 检查结果。发布任务只将验证过的 JSON 写入 `dist/v1/`，生成目录不提交到主分支。

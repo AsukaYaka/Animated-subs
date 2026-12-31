@@ -55,6 +55,9 @@ jobs:
           node scripts/build-subs.js --out-dir v1
           node scripts/animated-feeds.js
 
+      - name: Check bundled feeds and legacy compatibility
+        run: node --test scripts/animated-feeds.test.js
+
       - name: Validate source JSON
         run: |
           # Fail this step if any source file is invalid

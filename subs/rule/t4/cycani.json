@@ -1,5 +1,6 @@
 {
   "id": "ciyuancheng-donghua",
+  "clientVersions": ">=6.3.0",
   "factoryId": "rule",
   "version": 1,
   "arguments": {
