@@ -32,7 +32,9 @@ BT 数据源放在 `subs/bt/`，例如 `subs/bt/AnimeGarden.json`。
 
 ## 检查发布结果
 
-GitHub Actions 校验 Web、API 和规则源的分级，再生成并验证四份订阅。客户端按顶层的 `mediaSources` 读取当前列表，旧版列表放在 `exportedMediaSourceDataList.mediaSources`。依赖规则引擎的源仅进入当前列表。
+GitHub Actions 校验 Web、API 和规则源的分级，再生成并验证四份订阅。客户端按顶层的 `mediaSources` 读取当前列表，旧版列表放在 `exportedMediaSourceDataList.mediaSources`。`css1.json` 和 `bt1.json` 都保留旧版列表，JSON API、规则源和使用 `linkTemplate` 的网页源仅进入当前列表。
+
+Animated 的 Izuko TV 1.1.0 基线支持 `web-selector`、`rss` 最高版本 2，`json-api`、`rule` 最高版本 1。网页和 RSS 源的 `arguments.description`、`arguments.iconUrl` 必须是字符串，可留空。调整格式时对照应用的 `MediaSourceCodecManager` 及各类型编解码器，更新 `scripts/animated-feeds.test.js` 的兼容性检查。
 
 `animated.json` 与 `cycani.json` 从 `css1.json` 的当前列表分出。两份订阅的显示名称由 `scripts/animated-feeds.js` 设置。修改源时保留已发布的 ID 和订阅地址，避免丢失用户的开关与排序。`scripts/animated-feeds.test.js` 检查订阅之间的去重、分级、版本过滤和规则配置。
 

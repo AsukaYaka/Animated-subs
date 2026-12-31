@@ -100,7 +100,13 @@ jobs:
             jq -e '.schemaVersion == 2 and (.mediaSources | length > 0)' "v1/$feed.json" >/dev/null
           done
           git fetch origin main
-          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then exit 0; fi
+          # Markdown-only pushes do not start another build. Keep the validated
+          # artifact eligible when only those ignored files changed on main.
+          changes="$(git diff --name-only "$GITHUB_SHA" FETCH_HEAD -- . ':(exclude,glob)**/*.md')"
+          if [[ -n "$changes" ]]; then
+            echo 'Skipping superseded subscription build.'
+            exit 0
+          fi
           staging="$(mktemp -d)"
           cp -a v1/. "$staging/"
           if git ls-remote --exit-code origin refs/heads/dist >/dev/null; then

@@ -7,16 +7,41 @@ const animated = require("../v1/animated.json");
 const rules = require("../v1/cycani.json");
 const ids = sources => sources.map(source => source.id);
 
-test("published files use schema 2 and unique IDs without build flags", () => {
-  for (const feed of [css, bt, animated, rules]) {
-    assert.equal(feed.schemaVersion, 2);
-    for (const list of [feed.mediaSources, feed.exportedMediaSourceDataList?.mediaSources].filter(Boolean)) {
-      assert.ok(list.length);
-      assert.equal(new Set(ids(list)).size, list.length);
-      assert.ok(list.every(source => !Object.hasOwn(source, "clientVersions")));
+// Maximum codec versions in Animated's Izuko TV v1.1.0 snapshot.
+const webVersions = new Map([["web-selector", 2], ["json-api", 1], ["rule", 1]]);
+const btVersions = new Map([["rss", 2]]);
+
+function checkList(list, versions) {
+  assert.ok(Array.isArray(list) && list.length > 0);
+  assert.equal(new Set(ids(list)).size, list.length);
+  for (const source of list) {
+    const { id, factoryId, version, arguments: args } = source;
+    assert.ok(!Object.hasOwn(source, "clientVersions"), id);
+    assert.ok(versions.has(factoryId), `${id}: unexpected factory ${factoryId}`);
+    assert.ok(Number.isInteger(version) && version > 0 && version <= versions.get(factoryId),
+      `${id}: unsupported ${factoryId} version ${version}`);
+    if (factoryId === "web-selector" || factoryId === "rss") {
+      assert.equal(typeof args.description, "string", `${id}: missing description`);
+      assert.equal(typeof args.iconUrl, "string", `${id}: missing iconUrl`);
     }
   }
-  assert.ok(css.exportedMediaSourceDataList.mediaSources.every(s => !["json-api", "rule"].includes(s.factoryId)));
+}
+
+test("schema 2 feeds use supported Animated codecs and unique IDs without build flags", () => {
+  for (const feed of [css, bt, animated, rules]) {
+    assert.equal(feed.schemaVersion, 2);
+    checkList(feed.mediaSources, feed === bt ? btVersions : webVersions);
+  }
+});
+
+test("both category feeds retain legacy lists without current-only source features", () => {
+  const web = css.exportedMediaSourceDataList.mediaSources;
+  checkList(web, new Map([["web-selector", 2]]));
+  checkList(bt.exportedMediaSourceDataList.mediaSources, new Map([["rss", 1]]));
+  for (const source of web) {
+    const formats = Object.values(source.arguments.searchConfig ?? {});
+    assert.ok(!formats.some(format => format?.linkTemplate != null), `${source.id}: legacy linkTemplate`);
+  }
 });
 
 test("the two bundled feeds partition current sources after the six existing sources are excluded", () => {
